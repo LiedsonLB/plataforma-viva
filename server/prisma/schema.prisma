@@ -1,0 +1,165 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// 1. Define a fonte de dados (seu banco de dados)
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// 2. Define o gerador de cliente do Prisma
+generator client {
+  provider = "prisma-client-js"
+}
+
+// --- MODELO PARA A LISTA DE ESPERA (ATUALIZADO) ---
+model WaitingListEntry {
+  id              String   @id @default(cuid())
+  name            String
+  phone           String
+  email           String?
+  reason          String   // Motivo da consulta (era motivoConsulta no seu mock)
+  priority        String   // Ex: 'baixa', 'media', 'alta', 'urgente'
+  status          String   @default("aguardando") // Ex: 'aguardando', 'contatado', 'agendado'
+  notes           String?  // Observações adicionais (era observacoes no seu mock)
+  
+  // Preferências do paciente
+  preferredModality String?  @map("preferred_modality") // presencial, online, ambas
+  preferredPeriod   String?  @map("preferred_period")   // manha, tarde, noite
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("waiting_list")
+}
+
+// --- MODELO PRINCIPAL DE PACIENTE ---
+// (Restante do arquivo sem alterações)
+model Patient {
+  id              String    @id @default(cuid())
+  name            String
+  email           String?   @unique
+  phone           String?
+  cpf             String    @unique
+  rg              String?
+  birthDate       DateTime?
+  age             Int?
+  gender          String?
+  occupation      String?
+  status          String    @default("active")
+  priority        String    @default("low")
+  totalSessions   Int?      @default(0)
+  averageMood     Float?    @default(0.0)
+  improvementRate Float?    @default(0.0)
+  adherenceRate   Float?    @default(0.0)
+  
+  lastAppointment DateTime?
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  // Relacionamentos
+  appointments    Appointment[]
+  sessions        TherapySession[]
+  assessments     Assessment[]
+  treatmentPlan   TreatmentPlan?
+  medicalHistory  MedicalHistory?
+  alerts          Alert[]
+
+  @@map("patients")
+}
+
+// (O restante dos modelos permanecem os mesmos)
+model Alert {
+  id          String   @id @default(cuid())
+  patientId   String
+  patient     Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  type        String  
+  severity    String  
+  message     String
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  resolvedAt  DateTime?
+
+  @@map("alerts")
+}
+
+model MedicalHistory {
+  id                String   @id @default(cuid())
+  allergiesJson     Json?    @map("allergies")
+  medicationsJson   Json?    @map("medications")
+  chronicJson       Json?    @map("chronic_conditions")
+  surgeriesJson     Json?    @map("surgeries")
+  
+  patient   Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  patientId String  @unique 
+
+  @@map("medical_histories")
+}
+
+model TreatmentPlan {
+  id             String   @id @default(cuid())
+  diagnosisJson  Json?    @map("diagnosis")
+  objectivesJson Json?    @map("objectives")
+  techniquesJson Json?    @map("techniques")
+  riskLevel      String
+  frequency      String?
+  duration       String?
+  
+  patient   Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  patientId String  @unique
+
+  @@map("treatment_plans")
+}
+
+model TherapySession {
+  id            String   @id @default(cuid())
+  date          DateTime
+  duration      Int
+  type          String
+  status        String
+  mood          Float
+  notes         String
+  objectivesWorked  Json? @map("objectives_worked")
+  techniquesUsed    Json? @map("techniques_used")
+  adherenceRating   Int?  @map("adherence_rating")
+  progressRating    Int?  @map("progress_rating")
+
+  patient   Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  patientId String
+
+  @@map("therapy_sessions")
+}
+
+model Assessment {
+  id        String   @id @default(cuid())
+  type      String
+  date      DateTime
+  score     Float
+  maxScore  Float
+  notes     String?
+  patient   Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  patientId String
+
+  @@map("assessments")
+}
+
+model Appointment {
+  id           String   @id @default(cuid())
+  title        String
+  date         DateTime
+  time         String
+  duration     Int
+  status       String
+  modality     String
+  notes        String?
+  professional String
+  
+  patient   Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  patientId String
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@map("appointments")
+}

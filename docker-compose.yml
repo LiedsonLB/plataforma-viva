@@ -1,0 +1,26 @@
+# docker-compose.yml
+
+version: "3.9"
+
+services:
+  # Este é o serviço do nosso banco de dados
+  postgres:
+    # Usaremos a imagem oficial do PostgreSQL, versão 16
+    image: postgres:16
+    container_name: viva_plus_db
+
+    # Variáveis de ambiente para configurar o banco de dados
+    # IMPORTANTE: Elas devem ser as mesmas que você colocou no arquivo .env!
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: viva_plus_db
+
+    # Mapeamento de porta:
+    # A porta 5432 de DENTRO do container será acessível pela porta 5432 de FORA (sua máquina)
+    ports:
+      - "5432:5432"
+
+    # Volumes: Para garantir que os dados não se percam quando o container for desligado
+    volumes:
+      - ./postgres_data:/var/lib/postgresql/data

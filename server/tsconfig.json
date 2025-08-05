@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "target": "ES6",
+    "module": "commonjs",
+    "outDir": "./dist",
+    "esModuleInterop": true,
+    "strict": true,
+    "resolveJsonModule": true // Boa prática adicionar isso
+  },
+  "include": [
+    "src/**/*.ts", // Inclui tudo da pasta 'src'
+    "prisma/**/*.ts" // Inclui tudo da pasta 'prisma'
+  ]
+}
